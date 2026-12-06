@@ -28,6 +28,9 @@ interface PlayerProfileDao {
 
     @Query("UPDATE player_profile SET difficulty = :difficulty WHERE id = 1")
     suspend fun setDifficulty(difficulty: String?)
+
+    @Query("UPDATE player_profile SET selected_mascot = :mascot WHERE id = 1")
+    suspend fun setSelectedMascot(mascot: String)
 }
 
 /** All database operations for per-level progress. */
@@ -37,9 +40,49 @@ interface LevelProgressDao {
     @Query("SELECT * FROM level_progress ORDER BY levelNumber ASC")
     fun observeAll(): Flow<List<LevelProgressEntity>>
 
+    @Query("SELECT * FROM level_progress")
+    suspend fun getAll(): List<LevelProgressEntity>
+
     @Query("SELECT * FROM level_progress WHERE levelNumber = :levelNumber")
     suspend fun getLevel(levelNumber: Int): LevelProgressEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(progress: LevelProgressEntity)
+
+    @Query("DELETE FROM level_progress")
+    suspend fun clearAll()
+}
+
+/** All database operations for the power-up inventory. */
+@Dao
+interface PowerupInventoryDao {
+
+    @Query("SELECT * FROM powerup_inventory")
+    fun observeAll(): Flow<List<PowerupInventoryEntity>>
+
+    @Query("SELECT * FROM powerup_inventory WHERE powerupId = :powerupId")
+    suspend fun get(powerupId: String): PowerupInventoryEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entry: PowerupInventoryEntity)
+
+    @Query("DELETE FROM powerup_inventory")
+    suspend fun clearAll()
+}
+
+/** All database operations for achievements. */
+@Dao
+interface AchievementDao {
+
+    @Query("SELECT * FROM achievements")
+    fun observeAll(): Flow<List<AchievementEntity>>
+
+    @Query("SELECT * FROM achievements WHERE achievementId = :achievementId")
+    suspend fun get(achievementId: String): AchievementEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(achievement: AchievementEntity)
+
+    @Query("DELETE FROM achievements")
+    suspend fun clearAll()
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
@@ -32,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,45 +48,48 @@ import com.ultima.matchcard.core.designsystem.components.CoinBadge
 import com.ultima.matchcard.core.designsystem.components.UltimaButton
 import com.ultima.matchcard.core.designsystem.components.UltimaTonalButton
 import com.ultima.matchcard.core.model.Mascot
-import kotlinx.coroutines.launch
 
 /**
- * Home screen (Part 7): profile, coin balance and the main menu.
- * Menu entries whose screens arrive in later stages show an honest
- * "arrives in Stage X" message instead of pretending to work.
+ * Home screen (Part 7): profile, coin balance and the complete main menu.
+ * Every button navigates to a real screen.
  */
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onPlay: () -> Unit,
+    onContinue: (Int) -> Unit,
+    onDuelSetup: () -> Unit,
+    onDaily: () -> Unit,
+    onShop: () -> Unit,
+    onAchievements: () -> Unit,
+    onLeaderboard: () -> Unit,
+    onProfile: () -> Unit,
+    onSettings: () -> Unit
+) {
     val viewModel: HomeViewModel = viewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
-    val showStageMessage: (String, Int) -> Unit = { feature, stage ->
-        scope.launch {
-            snackbarHostState.showSnackbar("$feature arrives in Stage $stage of our build plan.")
-        }
-    }
-
-    Scaffold(
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { innerPadding ->
+    Scaffold(containerColor = Color.Transparent) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .background(Brush.verticalGradient(UltimaColors.BackgroundGradient))
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
                 // --- Header: profile + coins ---
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    MascotAvatar(Mascot.PUFF, size = 44.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(onClick = onProfile)
+                        .padding(4.dp)
+                ) {
+                    MascotAvatar(state.difficulty?.let { Mascot.PUFF } ?: Mascot.PUFF, size = 44.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -95,8 +98,8 @@ fun HomeScreen() {
                             color = UltimaColors.TextOnDark
                         )
                         Text(
-                            text = state.difficulty?.let { "${it.displayName} · starts Level ${it.startLevel}" }
-                                ?: "Difficulty not chosen yet",
+                            text = state.difficulty?.let { "${it.displayName} · ${state.completedLevels} levels done" }
+                                ?: "Choose difficulty in Settings",
                             style = MaterialTheme.typography.labelSmall,
                             color = UltimaColors.TextMuted
                         )
@@ -114,31 +117,32 @@ fun HomeScreen() {
                 Spacer(Modifier.height(18.dp))
 
                 UltimaButton(
-                    text = "Continue Game",
+                    text = if (state.hasSavedRun) "Continue Game (saved)" else "Continue Game - Level ${state.continueLevel}",
                     leadingIcon = Icons.Filled.PlayArrow,
-                    onClick = { showStageMessage("Continue Game", 1) }
+                    onClick = { onContinue(state.continueLevel) }
                 )
                 Spacer(Modifier.height(12.dp))
                 UltimaButton(
-                    text = "Single Player",
+                    text = "Single Player - Level Map",
                     leadingIcon = Icons.Filled.Star,
-                    onClick = { showStageMessage("Single Player levels", 1) },
+                    onClick = onPlay,
                     container = UltimaColors.Mint
                 )
                 Spacer(Modifier.height(12.dp))
                 UltimaTonalButton(
                     text = "Two Player (pass & play)",
-                    onClick = { showStageMessage("Two Player mode", 2) },
+                    onClick = onDuelSetup,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
 
                 MenuGrid(
-                    onDaily = { showStageMessage("Daily Challenge", 4) },
-                    onShop = { showStageMessage("Power-up Shop", 3) },
-                    onAchievements = { showStageMessage("Achievements", 4) },
-                    onLeaderboard = { showStageMessage("Leaderboards", 6) },
-                    onSettings = { showStageMessage("Settings", 5) }
+                    onDaily = onDaily,
+                    onShop = onShop,
+                    onAchievements = onAchievements,
+                    onLeaderboard = onLeaderboard,
+                    onProfile = onProfile,
+                    onSettings = onSettings
                 )
 
                 Spacer(Modifier.height(28.dp))
@@ -153,17 +157,18 @@ private fun MenuGrid(
     onShop: () -> Unit,
     onAchievements: () -> Unit,
     onLeaderboard: () -> Unit,
+    onProfile: () -> Unit,
     onSettings: () -> Unit
 ) {
     val rows = listOf(
         listOf(
             MenuTileData("Daily", Icons.Filled.DateRange, onDaily),
             MenuTileData("Shop", Icons.Filled.ShoppingCart, onShop),
-            MenuTileData("Awards", Icons.Filled.Star, onAchievements)
+            MenuTileData("Awards", Icons.Filled.Face, onAchievements)
         ),
         listOf(
             MenuTileData("Ranks", Icons.Filled.List, onLeaderboard),
-            MenuTileData("Profile", Icons.Filled.Person, onLeaderboard),
+            MenuTileData("Profile", Icons.Filled.Person, onProfile),
             MenuTileData("Settings", Icons.Filled.Settings, onSettings)
         )
     )

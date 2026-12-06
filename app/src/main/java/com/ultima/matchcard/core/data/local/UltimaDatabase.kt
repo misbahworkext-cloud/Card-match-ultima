@@ -11,14 +11,21 @@ import androidx.room.RoomDatabase
  * connection would be slow and wasteful).
  */
 @Database(
-    entities = [PlayerProfileEntity::class, LevelProgressEntity::class],
-    version = 1,
+    entities = [
+        PlayerProfileEntity::class,
+        LevelProgressEntity::class,
+        PowerupInventoryEntity::class,
+        AchievementEntity::class
+    ],
+    version = 2,
     exportSchema = false
 )
 abstract class UltimaDatabase : RoomDatabase() {
 
     abstract fun playerProfileDao(): PlayerProfileDao
     abstract fun levelProgressDao(): LevelProgressDao
+    abstract fun powerupInventoryDao(): PowerupInventoryDao
+    abstract fun achievementDao(): AchievementDao
 
     companion object {
         @Volatile
@@ -30,7 +37,10 @@ abstract class UltimaDatabase : RoomDatabase() {
                     context.applicationContext,
                     UltimaDatabase::class.java,
                     "ultima_database"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { INSTANCE = it }
             }
     }
 }

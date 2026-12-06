@@ -14,5 +14,6 @@ data class PlayerProfileEntity(
     @ColumnInfo(name = "nickname") val nickname: String,
     @ColumnInfo(name = "coins") val coins: Int,
     @ColumnInfo(name = "difficulty") val difficulty: String?,
+    @ColumnInfo(name = "selected_mascot") val selectedMascot: String?,
     @ColumnInfo(name = "created_at_millis") val createdAtMillis: Long
 )

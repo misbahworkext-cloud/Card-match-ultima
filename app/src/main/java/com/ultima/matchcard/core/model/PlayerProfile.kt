@@ -10,6 +10,7 @@ data class PlayerProfile(
     val nickname: String = "Player",
     val coins: Int = STARTING_COINS,
     val difficulty: Difficulty? = null,
+    val selectedMascot: Mascot = Mascot.PUFF,
     val createdAtMillis: Long = 0L
 ) {
     companion object {

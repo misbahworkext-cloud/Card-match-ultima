@@ -3,6 +3,7 @@ package com.ultima.matchcard.core.data
 import com.ultima.matchcard.core.data.local.PlayerProfileDao
 import com.ultima.matchcard.core.data.local.PlayerProfileEntity
 import com.ultima.matchcard.core.model.Difficulty
+import com.ultima.matchcard.core.model.Mascot
 import com.ultima.matchcard.core.model.PlayerProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,26 +32,41 @@ class ProfileRepository(private val dao: PlayerProfileDao) {
                     nickname = "Player-" + Random.nextInt(1000, 10000),
                     coins = PlayerProfile.STARTING_COINS,
                     difficulty = null,
+                    selectedMascot = Mascot.PUFF.name,
                     createdAtMillis = System.currentTimeMillis()
                 )
             )
         }
     }
 
-    suspend fun setNickname(nickname: String) = dao.setNickname(nickname.trim().ifEmpty { "Player" })
+    suspend fun setNickname(nickname: String) =
+        dao.setNickname(nickname.trim().ifEmpty { "Player" })
 
     suspend fun setDifficulty(difficulty: Difficulty) = dao.setDifficulty(difficulty.name)
+
+    suspend fun setSelectedMascot(mascot: Mascot) = dao.setSelectedMascot(mascot.name)
 
     /** Guards the coin economy: negative amounts are ignored. */
     suspend fun addCoins(amount: Int) {
         if (amount > 0) dao.addCoins(amount)
     }
 
+    /** Spends coins; returns false (and changes nothing) if unaffordable. */
+    suspend fun spendCoins(amount: Int): Boolean {
+        val current = dao.getProfile()?.coins ?: 0
+        if (amount <= 0 || current < amount) return false
+        dao.addCoins(-amount)
+        return true
+    }
+
+    suspend fun currentCoins(): Int = dao.getProfile()?.coins ?: 0
+
     private fun PlayerProfileEntity.toDomain() = PlayerProfile(
         id = id,
         nickname = nickname,
         coins = coins,
         difficulty = Difficulty.fromName(difficulty),
+        selectedMascot = Mascot.entries.firstOrNull { it.name == selectedMascot } ?: Mascot.PUFF,
         createdAtMillis = createdAtMillis
     )
 }

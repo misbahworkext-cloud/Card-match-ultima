@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -21,8 +23,8 @@ data class UltimaSettings(
 
 /**
  * DataStore keeps small settings as key/value pairs on disk.
- * It survives app restarts and is the recommended replacement
- * for the older SharedPreferences API.
+ * It also stores the daily-challenge state and the saved mid-level game
+ * (as JSON produced by the game layer's SavedGame codec).
  */
 class SettingsRepository(private val context: Context) {
 
@@ -32,6 +34,9 @@ class SettingsRepository(private val context: Context) {
         val VIBRATION = booleanPreferencesKey("vibration_enabled")
         val ANIMATIONS = booleanPreferencesKey("animations_enabled")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_complete")
+        val SAVED_GAME = stringPreferencesKey("saved_game_json")
+        val DAILY_LAST_COMPLETE = stringPreferencesKey("daily_last_complete")
+        val DAILY_STREAK = intPreferencesKey("daily_streak")
     }
 
     val settings: Flow<UltimaSettings> = context.ultimaDataStore.data.map { prefs ->
@@ -58,4 +63,30 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setOnboardingComplete(complete: Boolean) =
         context.ultimaDataStore.edit { it[Keys.ONBOARDING_DONE] = complete }
+
+    // --- Saved mid-level game (Part 11) ---
+
+    val savedGameJson: Flow<String?> = context.ultimaDataStore.data.map { it[Keys.SAVED_GAME] }
+
+    suspend fun saveGame(json: String) =
+        context.ultimaDataStore.edit { it[Keys.SAVED_GAME] = json }
+
+    suspend fun clearSavedGame() =
+        context.ultimaDataStore.edit { it.remove(Keys.SAVED_GAME) }
+
+    // --- Daily challenge state (Part 9) ---
+
+    val dailyState: Flow<Pair<String?, Int>> = context.ultimaDataStore.data.map { prefs ->
+        prefs[Keys.DAILY_LAST_COMPLETE] to (prefs[Keys.DAILY_STREAK] ?: 0)
+    }
+
+    suspend fun recordDailyCompletion(today: String, newStreak: Int) =
+        context.ultimaDataStore.edit {
+            it[Keys.DAILY_LAST_COMPLETE] = today
+            it[Keys.DAILY_STREAK] = newStreak
+        }
+
+    /** Wipes every preference (used by Reset Progress). */
+    suspend fun clearAll() =
+        context.ultimaDataStore.edit { it.clear() }
 }
