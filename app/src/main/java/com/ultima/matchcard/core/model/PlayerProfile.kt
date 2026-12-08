@@ -11,7 +11,10 @@ data class PlayerProfile(
     val coins: Int = STARTING_COINS,
     val difficulty: Difficulty? = null,
     val selectedMascot: Mascot = Mascot.PUFF,
-    val createdAtMillis: Long = 0L
+    val createdAtMillis: Long = 0L,
+    val powerupsBought: Int = 0,
+    val powerupsUsed: Int = 0,
+    val duelMatches: Int = 0
 ) {
     companion object {
         /** Every new player starts with 500 coins (Part 6 of the design). */

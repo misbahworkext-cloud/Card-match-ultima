@@ -33,7 +33,14 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val ok = app.powerupRepository.purchase(powerUp)
             message.value = if (ok) {
-                "${powerUp.displayName} bought!"
+                // A purchase can complete an achievement (First Purchase,
+                // Big Spender); check the badges now.
+                val unlockedNow = app.achievementRepository.checkAll()
+                if (unlockedNow > 0) {
+                    "${powerUp.displayName} bought! New achievement unlocked! 🎉"
+                } else {
+                    "${powerUp.displayName} bought!"
+                }
             } else {
                 "Not enough coins for ${powerUp.displayName} (${powerUp.price} needed)."
             }

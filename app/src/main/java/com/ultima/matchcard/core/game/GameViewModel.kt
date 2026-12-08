@@ -277,14 +277,20 @@ class GameViewModel(
         val coins = progressCoins + dailyCoins
 
         app.profileRepository.addCoins(coins)
+
+        // One-off achievements that need info from this exact win.
         if (isDaily && dailyCoins > 0) tryUnlock(AchievementDef.DAILY_CHAMPION)
-        if (stars == 3) tryUnlock(AchievementDef.PERFECT_MEMORY)
         if (level.timeLimitSec > 0 && s.timeLeft * 100 / level.timeLimitSec >= 60) {
             tryUnlock(AchievementDef.SPEED_MASTER)
         }
-        if (app.profileRepository.currentCoins() >= 1000) tryUnlock(AchievementDef.COIN_COLLECTOR)
-        if (app.levelProgressRepository.completedLevelCount() >= 10) tryUnlock(AchievementDef.LEVEL_EXPLORER)
-        if (level.number >= LevelCatalog.TOTAL_LEVELS) tryUnlock(AchievementDef.ULTIMA_MASTER)
+        if (level.timeLimitSec > 0 && s.timeLeft * 100 / level.timeLimitSec >= 80) {
+            tryUnlock(AchievementDef.SPEED_DEMON)
+        }
+        // Everything else (stars, levels, coins, streaks, purchases...)
+        // is checked from one fresh stats snapshot.
+        if (app.achievementRepository.checkAll() > 0) {
+            sound.play(SoundEvent.ACHIEVEMENT)
+        }
 
         _state.update {
             it.copy(
@@ -303,6 +309,12 @@ class GameViewModel(
     private fun finishDuel() {
         _state.update { it.copy(status = GameStatus.WON, earnedStars = 0, earnedCoins = 0) }
         sound.play(SoundEvent.VICTORY)
+        viewModelScope.launch {
+            app.profileRepository.incrementDuelMatches()
+            if (app.achievementRepository.checkAll() > 0) {
+                sound.play(SoundEvent.ACHIEVEMENT)
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -318,6 +330,8 @@ class GameViewModel(
             val consumed = app.powerupRepository.consume(powerUp)
             if (!consumed) return@launch
             sound.play(SoundEvent.POWERUP)
+            app.profileRepository.incrementPowerupsUsed()
+            viewModelScope.launch { app.achievementRepository.checkAll() }
 
             when (powerUp) {
                 PowerUp.PEEK_POWER -> {

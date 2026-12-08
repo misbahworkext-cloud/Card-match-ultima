@@ -61,12 +61,29 @@ class ProfileRepository(private val dao: PlayerProfileDao) {
 
     suspend fun currentCoins(): Int = dao.getProfile()?.coins ?: 0
 
+    // --- Lifetime counters (used by achievements) ---
+
+    suspend fun incrementPowerupsBought() = dao.incrementPowerupsBought()
+
+    suspend fun incrementPowerupsUsed() = dao.incrementPowerupsUsed()
+
+    suspend fun incrementDuelMatches() = dao.incrementDuelMatches()
+
+    suspend fun powerupsBought(): Int = dao.getPowerupsBought() ?: 0
+
+    suspend fun powerupsUsed(): Int = dao.getPowerupsUsed() ?: 0
+
+    suspend fun duelMatches(): Int = dao.getDuelMatches() ?: 0
+
     private fun PlayerProfileEntity.toDomain() = PlayerProfile(
         id = id,
         nickname = nickname,
         coins = coins,
         difficulty = Difficulty.fromName(difficulty),
         selectedMascot = Mascot.entries.firstOrNull { it.name == selectedMascot } ?: Mascot.PUFF,
-        createdAtMillis = createdAtMillis
+        createdAtMillis = createdAtMillis,
+        powerupsBought = powerupsBought,
+        powerupsUsed = powerupsUsed,
+        duelMatches = duelMatches
     )
 }

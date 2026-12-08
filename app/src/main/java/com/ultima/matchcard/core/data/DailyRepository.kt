@@ -35,6 +35,9 @@ class DailyRepository(private val settings: SettingsRepository) {
         todayCode().replace("-", "").toInt()
     )
 
+    /** Current Daily Challenge streak (used by streak achievements). */
+    suspend fun currentStreak(): Int = settings.dailyState.firstOrNull()?.second ?: 0
+
     /**
      * Marks today complete (if not already). Returns the coins earned:
      * 0 when already claimed today, otherwise streak-based bonus coins.

@@ -31,6 +31,26 @@ interface PlayerProfileDao {
 
     @Query("UPDATE player_profile SET selected_mascot = :mascot WHERE id = 1")
     suspend fun setSelectedMascot(mascot: String)
+
+    // Lifetime counters used by achievements.
+
+    @Query("UPDATE player_profile SET powerups_bought = powerups_bought + 1 WHERE id = 1")
+    suspend fun incrementPowerupsBought()
+
+    @Query("UPDATE player_profile SET powerups_used = powerups_used + 1 WHERE id = 1")
+    suspend fun incrementPowerupsUsed()
+
+    @Query("UPDATE player_profile SET duel_matches = duel_matches + 1 WHERE id = 1")
+    suspend fun incrementDuelMatches()
+
+    @Query("SELECT powerups_bought FROM player_profile WHERE id = 1")
+    suspend fun getPowerupsBought(): Int?
+
+    @Query("SELECT powerups_used FROM player_profile WHERE id = 1")
+    suspend fun getPowerupsUsed(): Int?
+
+    @Query("SELECT duel_matches FROM player_profile WHERE id = 1")
+    suspend fun getDuelMatches(): Int?
 }
 
 /** All database operations for per-level progress. */

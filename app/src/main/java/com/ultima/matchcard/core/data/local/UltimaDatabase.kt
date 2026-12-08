@@ -17,7 +17,7 @@ import androidx.room.RoomDatabase
         PowerupInventoryEntity::class,
         AchievementEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class UltimaDatabase : RoomDatabase() {

@@ -31,6 +31,7 @@ class PowerupRepository(
         inventoryDao.upsert(
             PowerupInventoryEntity(powerUp.name, current + 1)
         )
+        profileRepository.incrementPowerupsBought()
         return true
     }
 

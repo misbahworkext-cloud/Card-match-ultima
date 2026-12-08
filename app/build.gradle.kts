@@ -13,8 +13,8 @@ android {
         applicationId = "com.ultima.matchcard"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-full-ui"
+        versionCode = 3
+        versionName = "0.3.0-map-achievements"
     }
 
     buildTypes {

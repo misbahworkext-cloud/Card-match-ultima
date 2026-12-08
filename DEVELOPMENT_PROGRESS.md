@@ -55,10 +55,30 @@ working logic behind it. Developed without stage gates, as you asked.
 
 - ✅ `./gradlew assembleDebug` — SUCCESS (verified repeatedly)
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (~11 MB)
-- 55 Kotlin source files; Room DB v2 (profile, level progress, power-ups,
-  achievements); DataStore for settings/save/daily.
+- 57 Kotlin source files; Room DB v3 (profile + lifetime counters, level
+  progress, power-ups, achievements); DataStore for settings/save/daily.
 
-## Tests performed
+## What's new in 0.3.0 (Level Map + Achievements preview)
+
+- **Achievements grew from 7 to 22 badges** in 6 categories (Getting
+  Started, Star Collector, Speed Runs, Shop & Power-ups, Daily & Duel,
+  Ultima Mastery), each with an emoji icon, coin reward and live progress
+  bar (e.g. "7 / 10 levels").
+- **New achievement checks**: power-ups bought/used, two-player matches
+  finished, daily streaks (3-day, 7-day), total stars (25/100), 3-star
+  counts, per-mechanic 3-stars (Shadow/Word/Category), coin milestones
+  (1,000 / 5,000), level milestones (5/10/50/100). Counters live in new
+  `player_profile` columns (Room DB bumped to v3; destructive migration
+  wipes old test data on update).
+- **Achievements page redesigned**: All/Unlocked/Locked filter pills,
+  category sections with per-section counts, header progress bar,
+  unlocked-date text.
+- **Level Map redesigned**: five tier sections (Beginner → Expert) with
+  mechanic emoji badges, per-tier star totals, mechanic emoji on every
+  unlocked cell, and an amber "PLAY" pill + glow border on the next level
+  to beat.
+
+## Honest limitations
 
 - Full compile + APK packaging + manifest verification in this sandbox.
 - Manual device testing (taps, animations, sounds on real hardware) still

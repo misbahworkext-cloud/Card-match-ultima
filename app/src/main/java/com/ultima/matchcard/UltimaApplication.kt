@@ -33,7 +33,12 @@ class UltimaApplication : Application() {
         PowerupRepository(database.powerupInventoryDao(), profileRepository)
     }
     val achievementRepository: AchievementRepository by lazy {
-        AchievementRepository(database.achievementDao(), profileRepository)
+        AchievementRepository(
+            database.achievementDao(),
+            profileRepository,
+            levelProgressRepository,
+            settingsRepository
+        )
     }
     val dailyRepository: DailyRepository by lazy { DailyRepository(settingsRepository) }
 
